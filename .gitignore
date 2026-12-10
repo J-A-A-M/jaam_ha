@@ -238,3 +238,7 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/linux,macos,windows,virtualenv,pythonvanilla,visualstudiocode,homeassistant
+
+# Claude Code: share settings.json only (local settings, worktrees stay out)
+.claude/*
+!.claude/settings.json
