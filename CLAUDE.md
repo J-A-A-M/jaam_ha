@@ -20,7 +20,8 @@ CI запускає лише ruff, hassfest і HACS validate. Тестів не�
 - `api/client.py` — WS-клієнт. Після підключення чекає `initial_state` до 10 с. Вхідні `type`: `initial_state`, `telemetry`, `map_mode_change`, `home_alert_change`, `system_info`, `button_event`, `fw_update_progress` тощо. Вихідні: `set_map_mode`, `set_lamp`, `set_mode` (touch), `update_firmware`, `reboot` тощо.
 - `const.py` — родину пристрою визначає zeroconf-тип: `_jaam-ws._tcp` → fusion, `_jaam-touch-ws._tcp` → touch. Набори команд у родин різні; `DEVICE_TYPE` старих записів лишається `fusion`.
 - `coordinator/` — push-модель; `update_interval` = 1 год лише як watchdog.
-- `update/firmware.py` — читає GitHub Releases jaam_fusion і jaam_touch. Це єдина залежність від інтернету.
+- `update/firmware.py` — читає GitHub Releases jaam_fusion і jaam_touch (єдина залежність від інтернету) і запускає OTA на пристрої (`async_install`).
+  Зміна порівняння версій чи вибору релізу (beta / release) = зміна OTA для користувачів HA → security-reviewer.
 
 ## Контракт із прошивками
 
@@ -29,9 +30,9 @@ CI запускає лише ruff, hassfest і HACS validate. Тестів не�
   Чому: зміна протоколу порту 81 мовчки ламає інтеграції, які вже стоять у користувачів.
 - Пристрій без auth на порту 81 — свідомий компроміс прошивок (API вимкнений за замовчуванням). Не додавай «auth-заглушок» із шаблону: `JaamHAApiClientAuthenticationError` ніколи не приходить із мережі.
 
-## Тести (перший крок)
+## Тести
 
-Додати `tests/test_client.py` з фейковим WS-сервером (`aiohttp`), що віддає `initial_state` і `telemetry` з фікстур кожної родини, і перевірити розбір та команди. Залежності — `requirements_test.txt` (`pytest-homeassistant-custom-component`).
+Якщо задача торкається `api/client.py` чи повідомлень порту 81, спершу додай `tests/test_client.py` з фейковим WS-сервером (`aiohttp`), що віддає `initial_state` і `telemetry` з фікстур кожної родини, і перевірити розбір та команди. Залежності — `requirements_test.txt` (`pytest-homeassistant-custom-component`).
 Чому: це єдиний спосіб помітити зміну протоколу порту 81 до релізу.
 
 ## Релізи
